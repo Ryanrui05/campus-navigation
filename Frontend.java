@@ -40,7 +40,7 @@ public class Frontend implements FrontendInterface {
         html.append("<input type='text' id='end'>");
 
         // A button labelled "Find Shortest Path"
-        html.append("<button>Find Shortest Path</button>");
+        html.append("<input type='button' value='Find Shortest Path'>");
         return html.toString();
     }
 
@@ -63,7 +63,7 @@ public class Frontend implements FrontendInterface {
         List<Double> times = backend.findTimesOnShortestPath(start, end);
         
         // No path between start and end location
-        if (path.isEmpty()) return "<p>No path found from " + start + " to " + end + ".</p>";
+        if (path.isEmpty() || times.isEmpty()) return "<p>No path found from " + start + " to " + end + ".</p>";
 
         StringBuilder html = new StringBuilder();
         // Find path between start and end location
@@ -103,7 +103,7 @@ public class Frontend implements FrontendInterface {
         // A text input field with the id="from", for the start location
         html.append("<input type='text' id='from'>");
         // A button labelled "Ten Closest Destinations"
-        html.append("<button>Ten Closest Destinations</button>");
+        html.append("<input type='button' value='Ten Closest Destinations'>");
         return html.toString();
     }
 

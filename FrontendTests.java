@@ -23,14 +23,14 @@ public class FrontendTests {
         Assertions.assertTrue(shortestPathPrompt.contains("input"));
         Assertions.assertTrue(shortestPathPrompt.contains("id='start'"));
         Assertions.assertTrue(shortestPathPrompt.contains("id='end'"));
-        Assertions.assertTrue(shortestPathPrompt.contains("<button>"));
+        Assertions.assertTrue(shortestPathPrompt.contains("input type='button'"));
         Assertions.assertTrue(shortestPathPrompt.contains("Find Shortest Path"));
 
         // Test ten closest destinations prompt HTML
         String tenClosestPrompt = frontend.generateTenClosestDestinationsPromptHTML();
         Assertions.assertTrue(tenClosestPrompt.contains("input"));
         Assertions.assertTrue(tenClosestPrompt.contains("id='from'"));
-        Assertions.assertTrue(tenClosestPrompt.contains("<button>"));
+        Assertions.assertTrue(tenClosestPrompt.contains("input type='button'"));
         Assertions.assertTrue(tenClosestPrompt.contains("Ten Closest Destinations"));
     }
 
@@ -43,7 +43,6 @@ public class FrontendTests {
         Frontend frontend = new Frontend(backend);
 
         String response = frontend.generateShortestPathResponseHTML("Union South", "Weeks Hall for Geological Sciences");
-        System.out.println(response);
 
         // Check the response contain required html tag
         Assertions.assertTrue(response.contains("<p>"));
