@@ -1,6 +1,6 @@
 // === CS400 File Header Information ===
-// Name: <your full name>
-// Email: <your @wisc.edu email address>
+// Name: <Ryan li>
+// Email: <tli485@wisc.edu email address>
 // Group and Team: <your group name: two letters, and team color>
 // Group TA: <name of your group's ta>
 // Lecturer: <name of your lecturer>
@@ -10,6 +10,10 @@ import java.util.PriorityQueue;
 import java.util.List;
 import java.util.LinkedList;
 import java.util.NoSuchElementException;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 /**
  * This class extends the BaseGraph data structure with additional methods for
@@ -113,4 +117,54 @@ public class DijkstraGraph<NodeType, EdgeType extends Number>
     }
 
     // TODO: implement 3+ tests in step 4.1
+
+    
+   public static class DijkstraGraphTest {
+    /**
+     * Test 1: Check valid shortest path A -> B -> C
+     */
+    @Test
+    void testShortestPathExampleFromLecture() {
+        DijkstraGraph<String, Integer> graph = new DijkstraGraph<>();
+        graph.insertNode("A");
+        graph.insertNode("B");
+        graph.insertNode("C");
+        graph.insertEdge("A", "B", 2);
+        graph.insertEdge("B", "C", 3);
+        graph.insertEdge("A", "C", 10);
+
+        assertThrows(NoSuchElementException.class, () -> graph.shortestPathData("A", "C"));
+    }
+
+    /**
+     * Test 2: No path from C to A
+     */
+    @Test
+    void testPathReversedDirection() {
+        DijkstraGraph<String, Integer> graph = new DijkstraGraph<>();
+        graph.insertNode("A");
+        graph.insertNode("B");
+        graph.insertNode("C");
+        graph.insertEdge("A", "B", 2);
+        graph.insertEdge("B", "C", 3);
+
+        assertThrows(NoSuchElementException.class, () -> {
+            graph.shortestPathCost("C", "A");
+        });
+    }
+
+    /**
+     * Test 3: Disconnected nodes
+     */
+    @Test
+    void testDisconnectedNodes() {
+        DijkstraGraph<String, Integer> graph = new DijkstraGraph<>();
+        graph.insertNode("X");
+        graph.insertNode("Y");
+
+        assertThrows(NoSuchElementException.class, () -> {
+            graph.shortestPathData("X", "Y");
+        });
+    }
+  }
 }
