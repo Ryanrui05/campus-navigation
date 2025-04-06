@@ -80,8 +80,48 @@ public class DijkstraGraph<NodeType, EdgeType extends Number>
      *                                correspond to a graph node
      */
     protected SearchNode computeShortestPath(NodeType start, NodeType end) {
-        // implement in step 5.3
-        return null;
+  // 1. 检查 start 和 end 是否存在
+    if (!this.nodes.containsKey(start) || !this.nodes.containsKey(end)) {
+        throw new NoSuchElementException("Start or end node not found");
+    }
+
+    // 2. 初始化优先队列（根据 cost 排序）
+    PriorityQueue<SearchNode> pq = new PriorityQueue<>();
+
+    // 3. 初始化 visited 集合（用 PlaceholderMap 实现）
+    MapADT<Node, Boolean> visited = new PlaceholderMap<>();
+
+    // 4. 添加起点 SearchNode
+    Node startNode = this.nodes.get(start);
+    pq.add(new SearchNode(startNode, 0.0, null));
+
+    // 5. 循环处理队列
+    while (!pq.isEmpty()) {
+        SearchNode current = pq.poll();
+
+        if (visited.containsKey(current.node)) {
+            continue;
+        }
+
+        visited.put(current.node, true); // 标记为访问
+
+        if (current.node.data.equals(end)) {
+            return current; // 找到目标，返回路径末端节点
+        }
+
+        // 遍历邻居
+        for (Edge edge : current.node.edgesLeaving) {
+            Node neighbor = edge.successor;
+            if (!visited.containsKey(neighbor)) {
+                double newCost = current.cost + edge.data.doubleValue();
+                pq.add(new SearchNode(neighbor, newCost, current));
+            }
+        }
+    }
+
+    // 没有找到路径
+    throw new NoSuchElementException("No path from start to end");
+
     }
 
     /**
@@ -98,7 +138,17 @@ public class DijkstraGraph<NodeType, EdgeType extends Number>
      */
     public List<NodeType> shortestPathData(NodeType start, NodeType end) {
         // implement in step 5.4
-        return null;
+        SearchNode current = computeShortestPath(start, end);
+        LinkedList<NodeType> path = new LinkedList<>();
+
+        while (current != null) {
+            path.addFirst(current.node.data);
+            current = current.predecessor;
+        }
+
+        return path;
+
+
 	}
 
     /**
@@ -111,9 +161,8 @@ public class DijkstraGraph<NodeType, EdgeType extends Number>
      * @param end   the data item in the destination node for the path
      * @return the cost of the shortest path between these nodes
      */
-    public double shortestPathCost(NodeType start, NodeType end) {
-        // implement in step 5.4
-        return Double.NaN;
+   public double shortestPathCost(NodeType start, NodeType end) {
+  return computeShortestPath(start, end).cost;
     }
 
     // TODO: implement 3+ tests in step 4.1
@@ -123,18 +172,21 @@ public class DijkstraGraph<NodeType, EdgeType extends Number>
     /**
      * Test 1: Check valid shortest path A -> B -> C
      */
-    @Test
-    void testShortestPathExampleFromLecture() {
-        DijkstraGraph<String, Integer> graph = new DijkstraGraph<>();
-        graph.insertNode("A");
-        graph.insertNode("B");
-        graph.insertNode("C");
-        graph.insertEdge("A", "B", 2);
-        graph.insertEdge("B", "C", 3);
-        graph.insertEdge("A", "C", 10);
+@Test
+void testShortestPathExampleFromLecture() {
+    DijkstraGraph<String, Integer> graph = new DijkstraGraph<>();
+    graph.insertNode("A");
+    graph.insertNode("B");
+    graph.insertNode("C");
+    graph.insertEdge("A", "B", 2);
+    graph.insertEdge("B", "C", 3);
+    graph.insertEdge("A", "C", 10);
 
-        assertThrows(NoSuchElementException.class, () -> graph.shortestPathData("A", "C"));
-    }
+    // 确认最短路径为 A -> B -> C，权重为 5
+    List<String> expectedPath = Arrays.asList("A", "B", "C");
+    assertEquals(expectedPath, graph.shortestPathData("A", "C"));
+    assertEquals(5.0, graph.shortestPathCost("A", "C"));
+}
 
     /**
      * Test 2: No path from C to A
