@@ -1,9 +1,7 @@
 // === CS400 File Header Information ===
 // Name: <Ryan li>
-// Email: <tli485@wisc.edu email address>
-// Group and Team: <your group name: two letters, and team color>
-// Group TA: <name of your group's ta>
-// Lecturer: <name of your lecturer>
+// Email: tli485@wisc.edu
+// Lecturer: Gary
 // Notes to Grader: <optional extra notes>
 
 import java.util.PriorityQueue;
