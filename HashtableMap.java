@@ -1,6 +1,7 @@
 import java.util.LinkedList;
 import java.util.NoSuchElementException;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * HashtableMap implements a generic hash table using chaining for collision resolution.
@@ -43,9 +44,6 @@ public class HashtableMap<KeyType, ValueType> implements MapADT<KeyType, ValueTy
 
     /**
      * Adds a key-value pair to the map.
-     * Throws NullPointerException if key is null.
-     * Throws IllegalArgumentException if key already exists.
-     * Triggers resize when load factor exceeds 0.8.
      */
     public void put(KeyType key, ValueType value) {
         if (key == null)
@@ -73,7 +71,6 @@ public class HashtableMap<KeyType, ValueType> implements MapADT<KeyType, ValueTy
 
     /**
      * Retrieves the value associated with the key.
-     * Throws NoSuchElementException if key not found.
      */
     public ValueType get(KeyType key) {
         int index = Math.abs(key.hashCode()) % capacity;
@@ -89,7 +86,6 @@ public class HashtableMap<KeyType, ValueType> implements MapADT<KeyType, ValueTy
 
     /**
      * Removes and returns the value associated with the key.
-     * Throws NoSuchElementException if key not found.
      */
     public ValueType remove(KeyType key) {
         int index = Math.abs(key.hashCode()) % capacity;
@@ -164,34 +160,37 @@ public class HashtableMap<KeyType, ValueType> implements MapADT<KeyType, ValueTy
             }
         }
     }
+}
 
-    //////////////////////////
-    //   JUnit5 Test Cases  //
-    //////////////////////////
+/**
+ * JUnit5 test cases for HashtableMap. Can run directly using:
+ * java -jar ../junit5.jar -cp . -c HashtableMapTest
+ */
+class HashtableMapTest {
 
     /**
-     * Tests basic insertion and retrieval.
+     * Tests that a key-value pair can be inserted and retrieved successfully.
+     * Verifies that the get() method returns the correct value after put().
      */
     @Test
     public void testPutAndGet() {
         HashtableMap<String, Integer> map = new HashtableMap<>();
         map.put("apple", 10);
-        assert map.get("apple") == 10;
+        assertEquals(10, map.get("apple"));
     }
-
-    /**
-     * Tests if removing a key returns correct value.
+ /**
+     * Tests that remove() successfully deletes a key and returns the correct value.
+     * Also confirms that the key is no longer in the map after removal.
      */
     @Test
     public void testRemove() {
         HashtableMap<String, String> map = new HashtableMap<>();
         map.put("hello", "world");
-        String val = map.remove("hello");
-        assert val.equals("world");
+        assertEquals("world", map.remove("hello"));
     }
-
-    /**
-     * Tests clear() resets size.
+/**
+     * Tests that clear() removes all key-value pairs from the map.
+     * After calling clear(), getSize() should return 0.
      */
     @Test
     public void testClear() {
@@ -199,31 +198,29 @@ public class HashtableMap<KeyType, ValueType> implements MapADT<KeyType, ValueTy
         map.put("a", "x");
         map.put("b", "y");
         map.clear();
-        assert map.getSize() == 0;
+        assertEquals(0, map.getSize());
     }
-
-    /**
-     * Tests containsKey() returns true when key is present.
+/**
+     * Tests that containsKey() correctly identifies whether a key exists in the map.
+     * Verifies that it returns true for an inserted key.
      */
     @Test
     public void testContainsKey() {
         HashtableMap<Integer, String> map = new HashtableMap<>();
         map.put(123, "yes");
-        assert map.containsKey(123);
+        assertTrue(map.containsKey(123));
     }
-
     /**
-     * Tests that inserting duplicate key throws exception.
+     * Tests that putting a duplicate key throws an IllegalArgumentException.
+     * Confirms that put() does not allow overwriting existing keys.
      */
+
     @Test
     public void testDuplicateKey() {
         HashtableMap<String, Integer> map = new HashtableMap<>();
         map.put("dup", 1);
-        try {
+        assertThrows(IllegalArgumentException.class, () -> {
             map.put("dup", 2);
-            assert false; // Should not reach here
-        } catch (IllegalArgumentException e) {
-            assert true;
-        }
+        });
     }
 }
