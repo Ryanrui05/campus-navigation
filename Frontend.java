@@ -29,19 +29,13 @@ public class Frontend implements FrontendInterface {
      */
     @Override
     public String generateShortestPathPromptHTML() {
-        StringBuilder html = new StringBuilder();
-
-        html.append("<label for='start'>Start Location:</label>");
-        // A text input field with the id="start", for the start location
-        html.append("<input type='text' id='start'>");
-
-        html.append("<label for='end'>Destination:</label>");
-        // A text input field with the id="end", for the destination
-        html.append("<input type='text' id='end'>");
-
-        // A button labelled "Find Shortest Path"
-        html.append("<button>Find Shortest Path</button>");
-        return html.toString();
+        return """
+        <label for='start'>Start Location:</label>
+        <input type='text' id='start'>
+        <label for='end'>Destination:</label>
+        <input type='text' id='end'>
+        <button>Find Shortest Path</button>
+        """
     }
 
     /**
@@ -100,13 +94,11 @@ public class Frontend implements FrontendInterface {
      */  
     @Override
     public String generateTenClosestDestinationsPromptHTML() {
-        StringBuilder html = new StringBuilder();
-        html.append("<label for='from'>Start Location:</label>");
-        // A text input field with the id="from", for the start location
-        html.append("<input type='text' id='from'>");
-        // A button labelled "Ten Closest Destinations"
-        html.append("<button>Ten Closest Destinations</button>");
-        return html.toString();
+        return """
+        <label for='from'>Start Location:</label>
+        <input type='text' id='from'>
+        <button>Ten Closest Destinations</button>
+        """
     }
 
     /**
