@@ -63,7 +63,9 @@ public class Frontend implements FrontendInterface {
         List<Double> times = backend.findTimesOnShortestPath(start, end);
         
         // No path between start and end location
-        if (path.isEmpty() || times.isEmpty()) return "<p>No path found from " + start + " to " + end + ".</p>";
+        if (path.isEmpty() || times.isEmpty()) {
+            return "<p>No path found from " + start + " to " + end + ".</p>";
+        }
 
         StringBuilder html = new StringBuilder();
         // Find path between start and end location
