@@ -40,7 +40,7 @@ public class Frontend implements FrontendInterface {
         html.append("<input type='text' id='end'>");
 
         // A button labelled "Find Shortest Path"
-        html.append("<input type='button' value='Find Shortest Path'>");
+        html.append("<button>Find Shortest Path</button>");
         return html.toString();
     }
 
@@ -103,7 +103,7 @@ public class Frontend implements FrontendInterface {
         // A text input field with the id="from", for the start location
         html.append("<input type='text' id='from'>");
         // A button labelled "Ten Closest Destinations"
-        html.append("<input type='button' value='Ten Closest Destinations'>");
+        html.append("<button>Ten Closest Destinations</button>");
         return html.toString();
     }
 
