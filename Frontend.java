@@ -133,7 +133,8 @@ public class Frontend implements FrontendInterface {
 
         } catch (NoSuchElementException e) {
             // If no such destinations can be found
-            return "<p>Error: No such destinations can be found.</p>";
+            return "<p>Error: No destinations found. This could be because the location '" + start + 
+                   "' does not exist in the map, or because there are no paths connecting from this location to other destinations.</p>";
         }
     }
 }
