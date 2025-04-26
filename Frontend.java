@@ -123,6 +123,7 @@ public class Frontend implements FrontendInterface {
      */  
     @Override
     public String generateTenClosestDestinationsResponseHTML(String start) {
+        // Using try/catch to handle the case where there are no destinations
         try {
             List<String> destinations = backend.getTenClosestDestinations(start);
             
