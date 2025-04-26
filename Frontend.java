@@ -35,7 +35,7 @@ public class Frontend implements FrontendInterface {
         <label for='end'>Destination:</label>
         <input type='text' id='end'>
         <button>Find Shortest Path</button>
-        """
+        """;
     }
 
     /**
@@ -98,7 +98,7 @@ public class Frontend implements FrontendInterface {
         <label for='from'>Start Location:</label>
         <input type='text' id='from'>
         <button>Ten Closest Destinations</button>
-        """
+        """;
     }
 
     /**
