@@ -2,6 +2,10 @@ import java.io.IOException;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.ArrayList;
+import java.util.Scanner;
+import java.io.File;
+import java.util.PriorityQueue;
+import java.util.Comparator;
 
 /**
  * Backend implementation for shortest path queries on a campus map.
@@ -11,19 +15,15 @@ public class Backend implements BackendInterface {
 
     private GraphADT<String, Double> graph;
 
-    /**
-     * Constructs a Backend object with a graph instance (injected dependency).
-     * @param graph the graph data structure used to store and process location data
-     */
     public Backend(GraphADT<String, Double> graph) {
         this.graph = graph;
     }
 
     /**
-     * Loads graph data from a file.
-     * For this week, simulates loading by clearing the current graph
-     * and inserting a few fixed nodes (no real file reading yet).
-     * @param filename the name of the dot file to be "loaded"
+     * Loads graph data from a DOT file.
+     * Clears the current graph and adds nodes and edges based on file content.
+     * @param filename the name of the dot file to load
+     * @throws IOException if file reading fails
      */
     @Override
     public void loadGraphData(String filename) throws IOException {
@@ -33,10 +33,30 @@ public class Backend implements BackendInterface {
             graph.removeNode(node);
         }
 
-        // Simulate loading new nodes
-        graph.insertNode("Union South");
-        graph.insertNode("CS Building");
-        graph.insertNode("Library");
+        // Read and parse the file
+        File file = new File(filename);
+        try (Scanner sc = new Scanner(file)) {
+            while (sc.hasNextLine()) {
+                String line = sc.nextLine().trim();
+                if (line.contains("->")) { // parse edge information
+                    String[] parts = line.split("->");
+                    String start = parts[0].trim();
+                    String rest = parts[1].trim();
+                    String[] endAndLabel = rest.split("\\[label=");
+                    String end = endAndLabel[0].trim();
+                    String label = endAndLabel[1].replace("];", "").trim();
+                    Double weight = Double.parseDouble(label);
+
+                    if (!graph.containsNode(start)) {
+                        graph.insertNode(start);
+                    }
+                    if (!graph.containsNode(end)) {
+                        graph.insertNode(end);
+                    }
+                    graph.insertEdge(start, end, weight);
+                }
+            }
+        }
     }
 
     /**
@@ -49,46 +69,43 @@ public class Backend implements BackendInterface {
     }
 
     /**
-     * Returns the list of location names on the shortest path
-     * from start to end using the graph.
+     * Finds the list of location names on the shortest path between two locations.
+     * Returns an empty list if no path exists.
      * @param startLocation the starting node
      * @param endLocation the destination node
      * @return ordered list of nodes on the path
      */
     @Override
     public List<String> findLocationsOnShortestPath(String startLocation, String endLocation) {
-        return graph.shortestPathData(startLocation, endLocation);
+        try {
+            return graph.shortestPathData(startLocation, endLocation);
+        } catch (NoSuchElementException e) {
+            return new ArrayList<>(); // return empty list if no path
+        }
     }
 
     /**
-     * Returns a list of walking times (edge weights) between each
-     * pair of nodes on the shortest path from start to end.
+     * Finds the list of walking times (edge weights) along the shortest path between two locations.
      * @param startLocation the starting node
      * @param endLocation the destination node
-     * @return list of edge weights in seconds
+     * @return list of edge weights
      */
     @Override
     public List<Double> findTimesOnShortestPath(String startLocation, String endLocation) {
-        List<String> path = graph.shortestPathData(startLocation, endLocation);
+        List<String> path = findLocationsOnShortestPath(startLocation, endLocation);
         List<Double> times = new ArrayList<>();
         for (int i = 1; i < path.size(); i++) {
-            try {
-                Double weight = graph.getEdge(path.get(i - 1), path.get(i));
-                times.add(weight);
-            } catch (NoSuchElementException e) {
-                // If edge is missing, assume 0.0 seconds (placeholder)
-                times.add(0.0);
-            }
+            Double weight = graph.getEdge(path.get(i - 1), path.get(i));
+            times.add(weight);
         }
         return times;
     }
 
     /**
-     * Returns a list of up to ten closest destinations (by reachability)
-     * from the given start location.
-     * @param startLocation the location to search from
-     * @return list of closest reachable locations (excluding the start)
-     * @throws NoSuchElementException if start does not exist or no destinations found
+     * Returns up to ten closest destinations based on the shortest path cost from the start location.
+     * @param startLocation the starting location
+     * @return list of closest destinations
+     * @throws NoSuchElementException if start node does not exist
      */
     @Override
     public List<String> getTenClosestDestinations(String startLocation) throws NoSuchElementException {
@@ -96,11 +113,38 @@ public class Backend implements BackendInterface {
             throw new NoSuchElementException("Start location not found.");
         }
 
+        // Priority queue to sort destinations by shortest path cost
         List<String> all = graph.getAllNodes();
-        List<String> result = new ArrayList<>();
+        PriorityQueue<String> pq = new PriorityQueue<>(new Comparator<String>() {
+            @Override
+            public int compare(String a, String b) {
+                double costA = Double.MAX_VALUE;
+                double costB = Double.MAX_VALUE;
+                try {
+                    costA = graph.shortestPathCost(startLocation, a);
+                } catch (NoSuchElementException e) {
+                    // leave costA as MAX_VALUE
+                }
+                try {
+                    costB = graph.shortestPathCost(startLocation, b);
+                } catch (NoSuchElementException e) {
+                    // leave costB as MAX_VALUE
+                }
+                return Double.compare(costA, costB);
+            }
+        });
+
         for (String loc : all) {
-            if (!loc.equals(startLocation)) result.add(loc);
-            if (result.size() == 10) break;
+            if (!loc.equals(startLocation)) {
+                pq.offer(loc);
+            }
+        }
+
+        List<String> result = new ArrayList<>();
+        int count = 0;
+        while (!pq.isEmpty() && count < 10) {
+            result.add(pq.poll());
+            count++;
         }
 
         if (result.isEmpty()) {
