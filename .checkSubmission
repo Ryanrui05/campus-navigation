@@ -7,7 +7,6 @@ if [[ -f ${JUNITPATH} ]]; then
     cp ${JUNITPATH} ../
 fi
 
-<<<<<<< HEAD
 if [[ -f ${JUNITFXPATH} ]]; then
     cp ${JUNITFXPATH} ../
 fi
