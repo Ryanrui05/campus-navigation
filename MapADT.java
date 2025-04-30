@@ -68,8 +68,3 @@ public interface MapADT<KeyType, ValueType> {
 
 }
 
-     * @return the size of te underlying array for this collection
-     */
-    public int getCapacity();
-
-}

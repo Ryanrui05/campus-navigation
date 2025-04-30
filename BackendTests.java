@@ -1,3 +1,4 @@
+import java.io.IOException;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import java.util.List;
@@ -31,4 +32,57 @@ public class BackendTests {
         assertEquals(2, times.size());
         assertTrue(times.get(0) > 0);
     }
+/**
+ * Integration test: find shortest path
+ */
+@Test
+public void testFindShortestPathIntegration() throws IOException {
+    BackendInterface backend = new Backend(new DijkstraGraph<>());
+    FrontendInterface frontend = new Frontend(backend);
+    backend.loadGraphData("campus.dot");
+
+    String html = frontend.generateShortestPathResponseHTML("Memorial Union", "Science Hall");
+    System.out.println(html);
+    assertTrue(html.contains("Shortest path from Memorial Union to Science Hall"));
+}
+/**
+     * Integration Test 2: Ten closest destinations from Grainger
+     * Should return a list of 10 or fewer items with the title paragraph
+*/
+@Test
+public void testTenClosestDestinationsIntegration() throws IOException {
+    BackendInterface backend = new Backend(new DijkstraGraph<>());
+    FrontendInterface frontend = new Frontend(backend);
+    backend.loadGraphData("campus.dot");
+
+    String html = frontend.generateTenClosestDestinationsResponseHTML("Memorial Union");
+    System.out.println(html);
+    assertTrue(html.contains("Ten closest destinations from Memorial Union"));
+}
+
+
+/**
+ * Integration test: error on invalid node
+ */
+@Test
+public void testInvalidStartNodeIntegration() throws IOException {
+    BackendInterface backend = new Backend(new DijkstraGraph<>());
+    FrontendInterface frontend = new Frontend(backend);
+    backend.loadGraphData("campus.dot");
+    String result = frontend.generateShortestPathResponseHTML("Invalid", "B");
+    assertTrue(result.contains("No path found"));
+}
+
+/**
+ * Integration test: error no destinations
+ */
+@Test
+public void testInvalidClosestDestinationsIntegration() throws IOException {
+    BackendInterface backend = new Backend(new DijkstraGraph<>());
+    FrontendInterface frontend = new Frontend(backend);
+    backend.loadGraphData("campus.dot");
+    String result = frontend.generateTenClosestDestinationsResponseHTML("Invalid");
+    assertTrue(result.contains("Error"));
+}
+
 }

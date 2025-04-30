@@ -25,39 +25,58 @@ public class Backend implements BackendInterface {
      * @param filename the name of the dot file to load
      * @throws IOException if file reading fails
      */
-    @Override
-    public void loadGraphData(String filename) throws IOException {
-        // Clear existing graph
-        List<String> all = new ArrayList<>(graph.getAllNodes());
-        for (String node : all) {
-            graph.removeNode(node);
-        }
-
-        // Read and parse the file
-        File file = new File(filename);
-        try (Scanner sc = new Scanner(file)) {
-            while (sc.hasNextLine()) {
-                String line = sc.nextLine().trim();
-                if (line.contains("->")) { // parse edge information
-                    String[] parts = line.split("->");
-                    String start = parts[0].trim();
-                    String rest = parts[1].trim();
-                    String[] endAndLabel = rest.split("\\[label=");
-                    String end = endAndLabel[0].trim();
-                    String label = endAndLabel[1].replace("];", "").trim();
-                    Double weight = Double.parseDouble(label);
-
-                    if (!graph.containsNode(start)) {
-                        graph.insertNode(start);
-                    }
-                    if (!graph.containsNode(end)) {
-                        graph.insertNode(end);
-                    }
-                    graph.insertEdge(start, end, weight);
-                }
-            }
-        }
+@Override
+public void loadGraphData(String filename) throws IOException {
+    // Clear existing graph
+    List<String> all = new ArrayList<>(graph.getAllNodes());
+    for (String node : all) {
+        graph.removeNode(node);
     }
+
+    // Read and parse the file
+    File file = new File(filename);
+    try (Scanner sc = new Scanner(file)) {
+        while (sc.hasNextLine()) {
+            String line = sc.nextLine().trim();
+
+            // skip empty lines or non-edge lines
+            if (!line.contains("->") || line.isEmpty() || line.startsWith("digraph") || line.startsWith("{") || line.startsWith("}")) {
+                continue;
+            }
+
+            String[] parts = line.split("->");
+            if (parts.length < 2) continue; // defensive: not a proper edge line
+
+            String start = parts[0].trim();
+            String rest = parts[1].trim();
+
+            String[] endAndLabel = rest.split("\\[seconds=");
+            if (endAndLabel.length < 2) continue; // skip if malformed
+
+            String end = endAndLabel[0].trim();
+            String label = endAndLabel[1].replace("];", "").trim();
+
+            double weight;
+            try {
+                weight = Double.parseDouble(label);
+                } catch (NumberFormatException e) {
+                 continue; // skip line if label is not a valid number
+               }
+
+            // Insert nodes and edge
+            if (!graph.containsNode(start)) {
+                graph.insertNode(start);
+            }
+            if (!graph.containsNode(end)) {
+                graph.insertNode(end);
+            }
+            graph.insertEdge(start, end, weight);
+        }
+
+    }
+System.out.println("Loaded nodes: " + graph.getAllNodes());
+System.out.println("Edge from Memorial Union to Science Hall: " + graph.getEdge("Memorial Union", "Science Hall"));
+}
 
     /**
      * Returns a list of all location names stored in the graph.

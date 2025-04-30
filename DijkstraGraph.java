@@ -59,7 +59,7 @@ public class DijkstraGraph<NodeType, EdgeType extends Number>
      * Constructor that sets the map that the graph uses.
      */
     public DijkstraGraph() {
-        super(new PlaceholderMap<>());
+        super(new HashtableMap<>());
     }
 
     /**
@@ -87,7 +87,7 @@ public class DijkstraGraph<NodeType, EdgeType extends Number>
     PriorityQueue<SearchNode> pq = new PriorityQueue<>();
 
     // 3. 初始化 visited 集合（用 PlaceholderMap 实现）
-    MapADT<Node, Boolean> visited = new PlaceholderMap<>();
+    MapADT<Node, Boolean> visited = new HashtableMap<>();
 
     // 4. 添加起点 SearchNode
     Node startNode = this.nodes.get(start);
