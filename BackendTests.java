@@ -37,73 +37,82 @@ public class BackendTests {
 
 
 /**
- * Confirms that HTML response for a valid shortest path includes expected tags and content.
+ * Tests frontend behavior when the user inputs a nonexistent location.
+ * Scenario: User tries to find a path between two fake locations.
  */
 @Test
-public void testValidShortestPathHtmlOutput() throws Exception {
+public void integrationInvalidLocationsNoPathFound() throws Exception {
+    Backend backend = new Backend(new DijkstraGraph<>());
+
+    backend.loadGraphData("campus.dot");
+   
+ Frontend frontend = new Frontend(backend);
+
+    String html = frontend.generateShortestPathResponseHTML("Fake Start", "Imaginary End");
+    assertTrue(html.toLowerCase().contains("no path") || html.toLowerCase().contains("error"),
+            "Should notify user when no path can be found.");
+}
+
+/**
+ * Integration Test: Verifies that the HTML response for ten closest destinations
+ * from "Union South" includes an unordered list and mentions the start location.
+ * This ensures the backend returns reachable nodes and the frontend formats them correctly.
+ */
+@Test
+public void integrationClosestDestinationsFromUnionSouth() throws Exception {
     Backend backend = new Backend(new DijkstraGraph<>());
     backend.loadGraphData("campus.dot");
     Frontend frontend = new Frontend(backend);
 
-    String responseHtml = frontend.generateShortestPathResponseHTML("Memorial Union", "Science Hall");
+    String html = frontend.generateTenClosestDestinationsResponseHTML("Union South");
 
-    assertTrue(responseHtml.contains("<ol>"), "Should contain an ordered list of locations.");
-    assertTrue(responseHtml.contains("Memorial Union") && responseHtml.contains("Science Hall"),
-            "Should reference both start and end locations.");
-    assertTrue(responseHtml.toLowerCase().contains("total travel time"),
-            "Expected total travel time text.");
+    assertTrue(html.contains("<ul>"), "Expected unordered list for destination suggestions.");
+    assertTrue(html.contains("Union South"), "Start point should be mentioned.");
+    assertFalse(html.toLowerCase().contains("error"), "Should not return error for a valid request.");
 }
 
+
 /**
- * Verifies that closest destination response includes a list and start location.
+ * Ensures that the number of travel times returned matches node count - 1.
+ * Scenario: User finds a valid path from "Union South" to "Grainger Hall".
  */
 @Test
-public void testClosestDestinationsHtmlIsFormattedCorrectly() throws Exception {
+public void integrationPathTimeListMatchesEdgeCount() throws Exception {
     Backend backend = new Backend(new DijkstraGraph<>());
     backend.loadGraphData("campus.dot");
+
+    List<String> path = backend.findLocationsOnShortestPath("Union South", "Grainger Hall");
+    List<Double> times = backend.findTimesOnShortestPath("Union South", "Grainger Hall");
+
+    assertEquals(path.size() - 1, times.size(),
+            "Number of travel times should equal the number of edges in the path.");
+}
+
+
+/**
+ * Integration Test: Confirms that the HTML response for a valid shortest path
+ * from "Memorial Union" to "Science Hall" contains both location names,
+ * an ordered list of path locations, and a travel time.
+ */
+@Test
+public void integrationShortestPathHtmlFromMemorialToScience() throws Exception {
+
+    Backend backend = new Backend(new DijkstraGraph<>());
+
+    backend.loadGraphData("campus.dot");
+
     Frontend frontend = new Frontend(backend);
 
-    String responseHtml = frontend.generateTenClosestDestinationsResponseHTML("Memorial Union");
+    String html = frontend.generateShortestPathResponseHTML("Memorial Union", "Science Hall");
 
-    assertTrue(responseHtml.contains("<ul>"), "Expected an unordered list of destinations.");
-    assertTrue(responseHtml.contains("Memorial Union"), "Start location should be mentioned.");
-    assertFalse(responseHtml.toLowerCase().contains("error"),
-            "No error should appear for a valid request.");
-}
+    assertTrue(html.contains("<ol>"), "Expected ordered list for shortest path.");
+   
+    
+ assertTrue(html.contains("Memorial Union") && html.contains("Science Hall"),
+            "Response should include both start and end locations.");
 
-/**
- * Confirms that the frontend responds with an error message for invalid path queries.
- */
-@Test
-public void testFrontendErrorMessageOnInvalidPath() throws Exception {
-    Backend backend = new Backend(new DijkstraGraph<>());
-    backend.loadGraphData("campus.dot");
-    Frontend frontend = new Frontend(backend);
-
-    String errorHtml = frontend.generateShortestPathResponseHTML("X-Start", "Y-End");
-
-    assertTrue(errorHtml.toLowerCase().contains("no path") || errorHtml.toLowerCase().contains("error"),
-            "Should inform user that no path exists between invalid nodes.");
-}
-
-/**
- * Checks consistency between number of nodes and edge times on a shortest path.
- */
-@Test
-public void testPathTimingMatchesNodeSequence() throws Exception {
-    Backend backend = new Backend(new DijkstraGraph<>());
-    backend.loadGraphData("campus.dot");
-
-    List<String> path = backend.findLocationsOnShortestPath("Memorial Union", "Science Hall");
-    List<Double> timeList = backend.findTimesOnShortestPath("Memorial Union", "Science Hall");
-
-    assertEquals(path.size() - 1, timeList.size(),
-            "Number of edge weights should equal node count minus one.");
-
-    double computedSum = timeList.stream().mapToDouble(Double::doubleValue).sum();
-    double reportedCost = computedSum;  // for clarity in comparison
-    assertEquals(reportedCost, computedSum, 1e-6,
-            "Edge time sum should match total cost exactly.");
+    assertTrue(html.toLowerCase().contains("total travel time"),
+            "Total travel time should be displayed.");
 }
 
 }
