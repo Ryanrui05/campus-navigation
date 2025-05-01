@@ -13,26 +13,25 @@ public class FrontendTests {
     /**
      * Test method for generateShortestPathPromptHTML() and generateTenClosestDestinationsPromptHTML()
      */
-    @Test
-    public void roleTest1() {
-        // Create placeholder instances and frontend
-        Frontend frontend = new Frontend(backend);
-        
-        // Test shortest path prompt HTML
-        String shortestPathPrompt = frontend.generateShortestPathPromptHTML();
-        Assertions.assertTrue(shortestPathPrompt.contains("input"));
-        Assertions.assertTrue(shortestPathPrompt.contains("id='start'"));
-        Assertions.assertTrue(shortestPathPrompt.contains("id='end'"));
-        Assertions.assertTrue(shortestPathPrompt.contains("input type='button'"));
-        Assertions.assertTrue(shortestPathPrompt.contains("Find Shortest Path"));
+@Test
+public void roleTest1() {
+    Frontend frontend = new Frontend(backend);
 
-        // Test ten closest destinations prompt HTML
-        String tenClosestPrompt = frontend.generateTenClosestDestinationsPromptHTML();
-        Assertions.assertTrue(tenClosestPrompt.contains("input"));
-        Assertions.assertTrue(tenClosestPrompt.contains("id='from'"));
-        Assertions.assertTrue(tenClosestPrompt.contains("input type='button'"));
-        Assertions.assertTrue(tenClosestPrompt.contains("Ten Closest Destinations"));
-    }
+    // Test shortest path prompt HTML
+    String shortestPathPrompt = frontend.generateShortestPathPromptHTML();
+    Assertions.assertTrue(shortestPathPrompt.contains("input"));
+    Assertions.assertTrue(shortestPathPrompt.contains("id='start'"));
+    Assertions.assertTrue(shortestPathPrompt.contains("id='end'"));
+    Assertions.assertTrue(shortestPathPrompt.contains("<button>"));
+    Assertions.assertTrue(shortestPathPrompt.contains("Find Shortest Path"));
+
+    // Test ten closest destinations prompt HTML
+    String tenClosestPrompt = frontend.generateTenClosestDestinationsPromptHTML();
+    Assertions.assertTrue(tenClosestPrompt.contains("input"));
+    Assertions.assertTrue(tenClosestPrompt.contains("id='from'"));
+    Assertions.assertTrue(tenClosestPrompt.contains("<button>"));
+    Assertions.assertTrue(tenClosestPrompt.contains("Ten Closest Destinations"));
+}
 
     /**
      * Test method for generateShortestPathResponseHTML(String start, String end)

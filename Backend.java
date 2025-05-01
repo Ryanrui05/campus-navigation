@@ -1,15 +1,11 @@
-import java.io.IOException;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.ArrayList;
-import java.util.Scanner;
 import java.io.File;
-import java.util.PriorityQueue;
-import java.util.Comparator;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.*;
 
 /**
- * Backend implementation for shortest path queries on a campus map.
- * This class uses a GraphADT instance to load and query location data.
+ * Backend implementation that handles loading graph data and
+ * providing various shortest-path and destination-related queries.
  */
 public class Backend implements BackendInterface {
 
@@ -20,67 +16,43 @@ public class Backend implements BackendInterface {
     }
 
     /**
-     * Loads graph data from a DOT file.
-     * Clears the current graph and adds nodes and edges based on file content.
-     * @param filename the name of the dot file to load
-     * @throws IOException if file reading fails
+     * Clears the existing graph and loads new graph structure from a .dot file.
      */
-@Override
-public void loadGraphData(String filename) throws IOException {
-    // Clear existing graph
-    List<String> all = new ArrayList<>(graph.getAllNodes());
-    for (String node : all) {
-        graph.removeNode(node);
-    }
-
-    // Read and parse the file
-    File file = new File(filename);
-    try (Scanner sc = new Scanner(file)) {
-        while (sc.hasNextLine()) {
-            String line = sc.nextLine().trim();
-
-            // skip empty lines or non-edge lines
-            if (!line.contains("->") || line.isEmpty() || line.startsWith("digraph") || line.startsWith("{") || line.startsWith("}")) {
-                continue;
+    @Override
+    public void loadGraphData(String filename) throws IOException {
+        if (graph.getNodeCount() > 0) {
+            List<String> nodesToRemove = new ArrayList<>(graph.getAllNodes());
+            for (String node : nodesToRemove) {
+                graph.removeNode(node);
             }
-
-            String[] parts = line.split("->");
-            if (parts.length < 2) continue; // defensive: not a proper edge line
-
-            String start = parts[0].trim();
-            String rest = parts[1].trim();
-
-            String[] endAndLabel = rest.split("\\[seconds=");
-            if (endAndLabel.length < 2) continue; // skip if malformed
-
-            String end = endAndLabel[0].trim();
-            String label = endAndLabel[1].replace("];", "").trim();
-
-            double weight;
-            try {
-                weight = Double.parseDouble(label);
-                } catch (NumberFormatException e) {
-                 continue; // skip line if label is not a valid number
-               }
-
-            // Insert nodes and edge
-            if (!graph.containsNode(start)) {
-                graph.insertNode(start);
-            }
-            if (!graph.containsNode(end)) {
-                graph.insertNode(end);
-            }
-            graph.insertEdge(start, end, weight);
         }
 
+        try (Scanner reader = new Scanner(new File(filename))) {
+            while (reader.hasNextLine()) {
+                String line = reader.nextLine().trim();
+                if (!line.contains("->")) continue;
+
+                String[] split = line.split("->");
+                if (split.length != 2) continue;
+
+                String from = split[0].replace("\"", "").trim();
+                String[] toAndWeight = split[1].split("\\[");
+                String to = toAndWeight[0].replace("\"", "").trim();
+                String weightStr = toAndWeight[1].substring(8, toAndWeight[1].length() - 2);
+
+                double weight = Double.parseDouble(weightStr);
+
+                graph.insertNode(from);
+                graph.insertNode(to);
+                graph.insertEdge(from, to, weight);
+            }
+        } catch (FileNotFoundException e) {
+            throw new IOException("Unable to read file: " + filename);
+        }
     }
-System.out.println("Loaded nodes: " + graph.getAllNodes());
-System.out.println("Edge from Memorial Union to Science Hall: " + graph.getEdge("Memorial Union", "Science Hall"));
-}
 
     /**
-     * Returns a list of all location names stored in the graph.
-     * @return list of location names
+     * Returns all location names in the graph.
      */
     @Override
     public List<String> getListOfAllLocations() {
@@ -88,82 +60,63 @@ System.out.println("Edge from Memorial Union to Science Hall: " + graph.getEdge(
     }
 
     /**
-     * Finds the list of location names on the shortest path between two locations.
-     * Returns an empty list if no path exists.
-     * @param startLocation the starting node
-     * @param endLocation the destination node
-     * @return ordered list of nodes on the path
+     * Finds and returns the sequence of locations along the shortest path.
      */
     @Override
-    public List<String> findLocationsOnShortestPath(String startLocation, String endLocation) {
+    public List<String> findLocationsOnShortestPath(String start, String end) {
         try {
-            return graph.shortestPathData(startLocation, endLocation);
+            return graph.shortestPathData(start, end);
         } catch (NoSuchElementException e) {
-            return new ArrayList<>(); // return empty list if no path
+            return Collections.emptyList();
         }
     }
 
     /**
-     * Finds the list of walking times (edge weights) along the shortest path between two locations.
-     * @param startLocation the starting node
-     * @param endLocation the destination node
-     * @return list of edge weights
+     * Returns travel times (weights) between each pair of locations in the shortest path.
      */
     @Override
-    public List<Double> findTimesOnShortestPath(String startLocation, String endLocation) {
-        List<String> path = findLocationsOnShortestPath(startLocation, endLocation);
-        List<Double> times = new ArrayList<>();
-        for (int i = 1; i < path.size(); i++) {
-            Double weight = graph.getEdge(path.get(i - 1), path.get(i));
-            times.add(weight);
+    public List<Double> findTimesOnShortestPath(String start, String end) {
+        try {
+            List<String> pathSoFar = graph.shortestPathData(start, end);
+            List<Double> travelTimes = new ArrayList<>();
+
+            for (int i = 0; i < pathSoFar.size() - 1; i++) {
+                double segmentTime = graph.getEdge(pathSoFar.get(i), pathSoFar.get(i + 1));
+                travelTimes.add(segmentTime);
+            }
+            return travelTimes;
+        } catch (NoSuchElementException e) {
+            return Collections.emptyList();
         }
-        return times;
     }
 
     /**
-     * Returns up to ten closest destinations based on the shortest path cost from the start location.
-     * @param startLocation the starting location
-     * @return list of closest destinations
-     * @throws NoSuchElementException if start node does not exist
+     * Finds the 10 closest reachable destinations from the given location, sorted by total travel time.
      */
     @Override
     public List<String> getTenClosestDestinations(String startLocation) throws NoSuchElementException {
         if (!graph.containsNode(startLocation)) {
-            throw new NoSuchElementException("Start location not found.");
+            throw new NoSuchElementException("Start node not found.");
         }
 
-        // Priority queue to sort destinations by shortest path cost
-        List<String> all = graph.getAllNodes();
-        PriorityQueue<String> pq = new PriorityQueue<>(new Comparator<String>() {
-            @Override
-            public int compare(String a, String b) {
-                double costA = Double.MAX_VALUE;
-                double costB = Double.MAX_VALUE;
-                try {
-                    costA = graph.shortestPathCost(startLocation, a);
-                } catch (NoSuchElementException e) {
-                    // leave costA as MAX_VALUE
-                }
-                try {
-                    costB = graph.shortestPathCost(startLocation, b);
-                } catch (NoSuchElementException e) {
-                    // leave costB as MAX_VALUE
-                }
-                return Double.compare(costA, costB);
-            }
-        });
+        List<Destination> candidates = new ArrayList<>();
 
-        for (String loc : all) {
-            if (!loc.equals(startLocation)) {
-                pq.offer(loc);
+        for (String dest : graph.getAllNodes()) {
+            if (!dest.equals(startLocation)) {
+                try {
+                    double totalTime = computeTotalPathTime(startLocation, dest);
+                    candidates.add(new Destination(dest, totalTime));
+                } catch (NoSuchElementException ignore) {
+                    // Skip unreachable destinations
+                }
             }
         }
 
+        candidates.sort(Comparator.comparingDouble(d -> d.time));
         List<String> result = new ArrayList<>();
-        int count = 0;
-        while (!pq.isEmpty() && count < 10) {
-            result.add(pq.poll());
-            count++;
+
+        for (int i = 0; i < Math.min(10, candidates.size()); i++) {
+            result.add(candidates.get(i).name);
         }
 
         if (result.isEmpty()) {
@@ -172,4 +125,30 @@ System.out.println("Edge from Memorial Union to Science Hall: " + graph.getEdge(
 
         return result;
     }
+
+    /**
+     * Private helper that computes total time along the shortest path between two nodes.
+     */
+    private double computeTotalPathTime(String from, String to) {
+        List<String> path = graph.shortestPathData(from, to);
+        double sum = 0;
+        for (int i = 0; i < path.size() - 1; i++) {
+            sum += graph.getEdge(path.get(i), path.get(i + 1));
+        }
+        return sum;
+    }
+
+    /**
+     * Helper class for sorting destinations by time.
+     */
+    private static class Destination {
+        String name;
+        double time;
+
+        Destination(String name, double time) {
+            this.name = name;
+            this.time = time;
+        }
+    }
 }
+

@@ -45,7 +45,7 @@ public class HashtableMap<KeyType, ValueType> implements MapADT<KeyType, ValueTy
         if ((double)(size + 1) / capacity >= 0.8)
             resize();
 
-        int index = Math.abs(key.hashCode()) % capacity;
+        int index = (key.hashCode() & 0x7fffffff) % capacity;
 
         if (table[index] == null)
             table[index] = new LinkedList<>();
@@ -61,7 +61,7 @@ public class HashtableMap<KeyType, ValueType> implements MapADT<KeyType, ValueTy
 
     @Override
     public ValueType get(KeyType key) {
-        int index = Math.abs(key.hashCode()) % capacity;
+        int index = (key.hashCode() & 0x7fffffff) % capacity;
         LinkedList<Pair> bucket = table[index];
 
         if (bucket == null)
@@ -78,7 +78,7 @@ public class HashtableMap<KeyType, ValueType> implements MapADT<KeyType, ValueTy
 
     @Override
     public ValueType remove(KeyType key) {
-        int index = Math.abs(key.hashCode()) % capacity;
+        int index = (key.hashCode() & 0x7fffffff) % capacity;
         LinkedList<Pair> bucket = table[index];
 
         if (bucket != null) {
@@ -97,7 +97,7 @@ public class HashtableMap<KeyType, ValueType> implements MapADT<KeyType, ValueTy
 
     @Override
     public boolean containsKey(KeyType key) {
-        int index = Math.abs(key.hashCode()) % capacity;
+        int index = (key.hashCode() & 0x7fffffff) % capacity;
         LinkedList<Pair> bucket = table[index];
 
         if (bucket != null) {
